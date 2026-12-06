@@ -33,7 +33,3 @@ The homelab is double-NATed from the home network. A UniFi Router/Firewall port 
 ## Cisco lab
 
 The UniFi Router/Firewall connects to a Cisco 3945 ISR G2 through static routes. The Cisco lab sits on its own VLAN. It isn't isolated from the home network the way the homelab is, because it's a CCNA study environment.
-
-## Projects
-
-- [Active Directory and DNS](projects/ad-dns/) — domain controller with AD-integrated DNS, conditional forwarding through Pi-hole, and a domain-joined client.
