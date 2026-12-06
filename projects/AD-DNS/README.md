@@ -38,8 +38,3 @@ I checked each change with a command and recorded the output.
 - **Aging and scavenging are separate settings.** Turning on aging for the zone doesn't clean anything up until server scavenging is also enabled.
 - **A DNS server is a single point of failure.** If Pi-hole is down, clients lose name resolution, including for the domain. I accept that for a lab, but a production design needs a second resolver.
 
-## Next steps
-
-- Add a second domain controller.
-- Configure Ubuntu clients to use DNS from DHCP.
-- Set up Kea DHCP to register its leases in the AD-integrated zone.
