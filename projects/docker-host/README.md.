@@ -1,0 +1,40 @@
+# Docker Host with Git-Based Deployment
+
+A Debian VM running Docker, managed with Dockhand. Container stacks are defined in a private Git repository. A commit triggers a webhook, and Dockhand redeploys the changed stack, so container changes go through version control instead of manual edits.
+
+![Dockhand stack deployed from Git](docker-deploy-redacted.png)
+
+## Goal
+
+Make container changes reviewable and repeatable. Edit a compose file, commit it, and let the host apply the change, without logging in to the host to change anything by hand.
+
+## Components
+
+| Component | Role |
+|---|---|
+| **Docker host** (Debian VM) | Runs the containers |
+| **Dockhand** | Container management UI. Pulls stacks from Git, detects config changes, and redeploys. Trivy scans images. Per-container auto-update is set with vulnerability-aware gating. |
+| **Forgejo** | Self-hosted Git server. Holds the private stacks repository and sends the webhook. |
+| **Pi-hole and Unbound** | Lab DNS. Currently deployed through Dockhand without Git. This is the next stack to move into the repository. |
+
+## How the deployment loop works
+
+1. I edit a stack's `docker-compose.yml` in the stacks repository and commit it.
+2. Forgejo sends a webhook to Dockhand.
+3. Dockhand pulls the updated compose file.
+4. Dockhand detects the changed config hash and recreates the container.
+
+## Access
+
+Dockhand reads the repository with a Forgejo access token scoped to that one repository, read-only. Tokens and webhook secrets stay out of the repository.
+
+## Verification
+
+- Made a live commit and confirmed the webhook triggered a redeploy.
+- Confirmed the container creation time and the `compose.config-hash` label changed after the commit, which shows the redeploy used the new file.
+
+## Lessons learned
+
+- **Forgejo can't deploy itself.** It hosts the repository, so the Git server is deployed by hand. Everything that depends on the repository is deployed from it.
+- **One deployer per stack.** Don't manage the same stack from both Dockhand and Ansible at once.
+- **Keep persistent data on named volumes.** Recreating a container keeps its volumes, but deleting a volume destroys its data.
