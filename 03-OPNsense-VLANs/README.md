@@ -17,9 +17,9 @@ Designed and built a segmented lab network on OPNsense. The network has separate
 | 22 | Management (hypervisor and host access) | Windows DHCP on the domain controllers, via relay | Pi-hole |
 | 33 | Servers (domain controllers, Docker host) | Windows DHCP on the domain controllers, same segment (no relay) | Pi-hole for clients, AD zone on the domain controllers |
 | 44 | Workstations | Windows DHCP on the domain controllers, via relay | Pi-hole |
-| 66 | Security range (attack and target hosts, SIEM) | OPNsense Dnsmasq | Public resolvers only |
+| 66 | Test VLAN | OPNsense Dnsmasq | Public resolvers only |
 
-The security range has outbound internet access. It has no route to the internal VLANs, so lab attacks can't reach production systems.
+The test range has outbound internet access. It has no route to the internal VLANs to keep the vlan isolated.
 
 ## Firewall design
 
