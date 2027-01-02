@@ -23,7 +23,7 @@ The lab sits behind its own OPNsense firewall. Traffic between VLANs goes throug
 | 22 | Management | Hypervisors and switch management |
 | 33 | Servers | Domain controllers, DNS, and services |
 | 44 | Workstations | Domain-joined clients |
-| 66 | Security range | Isolated test and security VMs |
+| 66 | Test range | Isolated test VMs |
 
 ## Links
 
