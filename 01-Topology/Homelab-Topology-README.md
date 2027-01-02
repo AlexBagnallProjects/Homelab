@@ -1,35 +1,35 @@
 # Homelab
 
-<p align="center">
-  <img src="homelab-diagram.png" alt="Homelab topology diagram" width="900">
-</p>
+![Homelab topology](lab-topology.svg)
 
 ## Overview
 
 | Part | Purpose |
 |---|---|
-| **Home network** | Everyday network on UniFi routing, switching, and wireless |
-| **Homelab** | Segmented lab behind its own OPNsense firewall, with a three-node Proxmox cluster and two HP 2530 switches |
-| **Cisco lab** | CCNA practice environment on its own VLAN on the home network |
+| **Firewall** | OPNsense on a 4-port appliance, routing and filtering every lab VLAN |
+| **Switching** | Two HP 2530 24-port switches with VLAN trunks |
+| **Virtualization** | Three-node Proxmox VE cluster |
+| **Backup** | Proxmox Backup Server on a separate mini PC |
+| **Active Directory** | Second domain controller on a Hyper-V host |
 
 ## Segmentation
 
-The homelab is double-NATed from the home network. A UniFi Router/Firewall port on the lab VLAN connects to the OPNsense WAN port, so a mistake in the lab won't take down the home network.
+The lab sits behind its own OPNsense firewall. Traffic between VLANs goes through the firewall, so a problem in one segment can't spread to the others without passing a rule.
 
-## Homelab network
+## VLANs
 
 | VLAN | Name | Purpose |
 |---|---|---|
-| 22 | MGMT | Hypervisors and switch management |
-| 33 | SERVERS | Domain controller, DNS, and services |
-| 44 | WORKSTATIONS | Domain-joined clients |
-| 66 | Test | Test virtual machines |
+| 22 | Management | Hypervisors and switch management |
+| 33 | Servers | Domain controllers, DNS, and services |
+| 44 | Workstations | Domain-joined clients |
+| 66 | Security range | Isolated test and security VMs |
 
-- **Firewall:** OPNsense in router-on-a-stick mode, with one VLAN interface per lab VLAN.
-- **Firewall to switch:** a VLAN trunk to the first HP 2530, so several VLANs share one link.
-- **Proxmox cluster:** three nodes on trunk ports, VLAN-aware, so virtual machines can sit on any VLAN over the same network interfaces.
-- **Switch to switch:** a trunk from Lab Switch 1 to Lab Switch 2, the lab IDF. Lab Switch 2 serves the lab computers and hosts the Proxmox Backup Server.
+## Links
 
-## Cisco lab
+- **OPNsense to Lab Switch 1:** 802.1Q trunk, so several VLANs share one link.
+- **Lab Switch 1 to Proxmox nodes:** trunk ports, VLAN-aware, so VMs can sit on any VLAN over the same interfaces.
+- **Lab Switch 1 to Lab Switch 2:** switch trunk.
+- **Lab Switch 2 to backup and Hyper-V hosts:** trunk ports.
 
-The UniFi Router/Firewall connects to a Cisco 3945 ISR G2 through static routes. The Cisco lab sits on its own VLAN. It isn't isolated from the home network the way the homelab is, because it's a CCNA study environment.
+See the [OPNsense VLAN project](../03-OPNsense-VLANs/README.md), the [Proxmox backup project](../04-Proxmox-PBS/README.md), and the [domain controller project](../02-Domain-Controllers/README.md) for details.
